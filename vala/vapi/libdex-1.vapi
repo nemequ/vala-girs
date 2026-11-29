@@ -38,8 +38,12 @@ namespace Dex {
 	}
 	[CCode (cheader_filename = "libdex.h", type_id = "dex_block_get_type ()")]
 	public sealed class Block : Dex.Future {
-		[CCode (has_construct_function = false)]
-		protected Block ();
+		[CCode (has_construct_function = false, type = "DexFuture*")]
+		[Version (since = "1.3")]
+		public Block (owned Dex.Future future, Dex.Scheduler? scheduler, Dex.BlockKind kind, owned Dex.FutureCallback callback);
+		[CCode (has_construct_function = false, type = "DexFuture*")]
+		[Version (since = "1.3")]
+		public Block.full (owned Dex.Future future, Dex.Scheduler? scheduler, Dex.Scheduler? destroy_scheduler, Dex.BlockKind kind, owned Dex.FutureCallback callback);
 		public Dex.BlockKind get_kind ();
 		public unowned Dex.Scheduler get_scheduler ();
 	}
@@ -266,6 +270,9 @@ namespace Dex {
 		[DestroysInstance]
 		[Version (since = "1.1")]
 		public GLib.ListModel list_model_new ();
+		[CCode (cname = "dex_future_select", has_construct_function = false)]
+		[Version (since = "1.3")]
+		public Future.select (owned Dex.Future future, uint position);
 		[CCode (has_construct_function = false)]
 		public Future.take_object (owned GLib.Object? value);
 		[CCode (has_construct_function = false)]
@@ -601,6 +608,8 @@ namespace Dex {
 	[CCode (cheader_filename = "libdex.h", instance_pos = 0.9)]
 	[Version (since = "1.0")]
 	public delegate Dex.Future ThreadFunc ();
+	[CCode (cheader_filename = "libdex.h", cname = "DEX_BLOCK_KIND_LOOP")]
+	public const int BLOCK_KIND_LOOP;
 	[CCode (cheader_filename = "libdex.h")]
 	[Version (since = "1.2")]
 	public static Dex.Future aio_close (Dex.AioContext? aio_context, int fd);
