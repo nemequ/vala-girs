@@ -90,15 +90,15 @@ namespace Dex {
 	[CCode (cheader_filename = "libdex.h", type_id = "dex_deferred_get_type ()")]
 	[Version (since = "1.3")]
 	public sealed class Deferred : Dex.Future {
-		[CCode (has_construct_function = false)]
+		[CCode (has_construct_function = false, type = "DexFuture*")]
 		public Deferred (Dex.Scheduler? scheduler, owned Dex.DeferredFunc func);
-		[CCode (has_construct_function = false)]
+		[CCode (has_construct_function = false, type = "DexFuture*")]
 		public Deferred.coroutine (Dex.Scheduler? scheduler, owned Dex.CoroutineFunc func);
-		[CCode (has_construct_function = false)]
+		[CCode (has_construct_function = false, type = "DexFuture*")]
 		public Deferred.fiber (Dex.Scheduler? scheduler, size_t stack_size, owned Dex.FiberFunc func);
-		[CCode (has_construct_function = false)]
+		[CCode (has_construct_function = false, type = "DexFuture*")]
 		public Deferred.on_thread_pool (Dex.ThreadPool pool, string? name, owned Dex.ThreadFunc func);
-		[CCode (has_construct_function = false)]
+		[CCode (has_construct_function = false, type = "DexFuture*")]
 		public Deferred.thread (string? thread_name, owned Dex.ThreadFunc func);
 	}
 	[CCode (cheader_filename = "libdex.h", type_id = "dex_delayed_get_type ()")]
@@ -215,6 +215,9 @@ namespace Dex {
 		public GLib.Variant await_variant () throws GLib.Error;
 		[CCode (cname = "dex_future_catch", has_construct_function = false)]
 		public Future.@catch (owned Dex.Future future, owned Dex.FutureCallback callback);
+		[CCode (cname = "dex_future_catch_future", has_construct_function = false)]
+		[Version (since = "1.3")]
+		public Future.catch_future (owned Dex.Future prerequisite, owned Dex.Future next);
 		[CCode (cname = "dex_future_catch_loop", has_construct_function = false)]
 		public Future.catch_loop (owned Dex.Future future, owned Dex.FutureCallback callback);
 		[DestroysInstance]
@@ -224,6 +227,9 @@ namespace Dex {
 		public Future.@enum (GLib.Type enum_type, uint enum_value);
 		[CCode (cname = "dex_future_finally", has_construct_function = false)]
 		public Future.@finally (owned Dex.Future future, owned Dex.FutureCallback callback);
+		[CCode (cname = "dex_future_finally_future", has_construct_function = false)]
+		[Version (since = "1.3")]
+		public Future.finally_future (owned Dex.Future prerequisite, owned Dex.Future next);
 		[CCode (cname = "dex_future_finally_loop", has_construct_function = false)]
 		public Future.finally_loop (owned Dex.Future future, owned Dex.FutureCallback callback);
 		[CCode (cname = "dex_future_firstv", has_construct_function = false)]
@@ -279,6 +285,9 @@ namespace Dex {
 		public Future.take_string (owned string string);
 		[CCode (cname = "dex_future_then", has_construct_function = false)]
 		public Future.then (owned Dex.Future future, owned Dex.FutureCallback callback);
+		[CCode (cname = "dex_future_then_future", has_construct_function = false)]
+		[Version (since = "1.3")]
+		public Future.then_future (owned Dex.Future prerequisite, owned Dex.Future next);
 		[CCode (cname = "dex_future_then_loop", has_construct_function = false)]
 		public Future.then_loop (owned Dex.Future future, owned Dex.FutureCallback callback);
 		[CCode (cname = "dex_future_with_deadline", has_construct_function = false)]

@@ -2753,7 +2753,7 @@ default scheduler is captured instead.</doc>
           <doc xml:space="preserve"
                filename="src/dex-deferred.c"
                line="219">a new deferred</doc>
-          <type name="Deferred" c:type="DexDeferred*"/>
+          <type name="Deferred" c:type="DexFuture*"/>
         </return-value>
         <parameters>
           <parameter name="scheduler"
@@ -2805,7 +2805,7 @@ default scheduler is captured instead.</doc>
           <doc xml:space="preserve"
                filename="src/dex-deferred.c"
                line="303">a new deferred</doc>
-          <type name="Deferred" c:type="DexDeferred*"/>
+          <type name="Deferred" c:type="DexFuture*"/>
         </return-value>
         <parameters>
           <parameter name="scheduler"
@@ -2858,7 +2858,7 @@ default scheduler is captured instead.</doc>
           <doc xml:space="preserve"
                filename="src/dex-deferred.c"
                line="261">a new deferred</doc>
-          <type name="Deferred" c:type="DexDeferred*"/>
+          <type name="Deferred" c:type="DexFuture*"/>
         </return-value>
         <parameters>
           <parameter name="scheduler"
@@ -2919,7 +2919,7 @@ the deferred is discarded after submission.</doc>
           <doc xml:space="preserve"
                filename="src/dex-deferred.c"
                line="382">a new deferred</doc>
-          <type name="Deferred" c:type="DexDeferred*"/>
+          <type name="Deferred" c:type="DexFuture*"/>
         </return-value>
         <parameters>
           <parameter name="pool" transfer-ownership="none">
@@ -2978,7 +2978,7 @@ Its callback data remains valid until the work completes.</doc>
           <doc xml:space="preserve"
                filename="src/dex-deferred.c"
                line="344">a new deferred</doc>
-          <type name="Deferred" c:type="DexDeferred*"/>
+          <type name="Deferred" c:type="DexFuture*"/>
         </return-value>
         <parameters>
           <parameter name="thread_name"
@@ -3729,7 +3729,7 @@ either resolve or reject.
 This method will return a [class@Dex.FutureSet] which provides API to get
 the exact values of the dependent futures. The value of the future
 if resolved will be a %G_TYPE_BOOLEAN of %TRUE.</doc>
-        <source-position filename="src/dex-future.h" line="150"/>
+        <source-position filename="src/dex-future.h" line="159"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -3767,7 +3767,7 @@ will be propagated from the resolved or rejected future.
 Since the futures race to complete, some futures retrieved with the
 [method@Dex.FutureSet.get_future_at] API will still be
 %DEX_FUTURE_STATUS_PENDING.</doc>
-        <source-position filename="src/dex-future.h" line="156"/>
+        <source-position filename="src/dex-future.h" line="165"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -3797,7 +3797,7 @@ Since the futures race to complete, some futures retrieved with the
              line="995">Creates a new [class@Dex.Future] that resolves when all futures resolve.
 
 If any future rejects, the resulting [class@Dex.Future] also rejects immediately.</doc>
-        <source-position filename="src/dex-future.h" line="159"/>
+        <source-position filename="src/dex-future.h" line="168"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -3828,7 +3828,7 @@ If any future rejects, the resulting [class@Dex.Future] also rejects immediately
 
 The resulting [class@Dex.Future] will not resolve or reject until all futures
 have either resolved or rejected.</doc>
-        <source-position filename="src/dex-future.h" line="153"/>
+        <source-position filename="src/dex-future.h" line="162"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -3862,7 +3862,7 @@ have either resolved or rejected.</doc>
 resolves, providing the same result as the resolved future.
 
 If no futures resolve, then the future will reject.</doc>
-        <source-position filename="src/dex-future.h" line="162"/>
+        <source-position filename="src/dex-future.h" line="171"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -3890,7 +3890,7 @@ If no futures resolve, then the future will reject.</doc>
              line="975">Creates a new [class@Dex.Future] that resolves when the first future resolves.
 
 If all futures reject, then the [class@Dex.Future] returned will also reject.</doc>
-        <source-position filename="src/dex-future.h" line="165"/>
+        <source-position filename="src/dex-future.h" line="174"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -3920,7 +3920,7 @@ If all futures reject, then the [class@Dex.Future] returned will also reject.</d
              line="688">Calls @callback when @future rejects.
 
 If @future resolves, then @callback will not be called.</doc>
-        <source-position filename="src/dex-future.h" line="130"/>
+        <source-position filename="src/dex-future.h" line="139"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -3963,6 +3963,38 @@ If @future resolves, then @callback will not be called.</doc>
           </parameter>
         </parameters>
       </constructor>
+      <constructor name="catch_future"
+                   c:identifier="dex_future_catch_future"
+                   version="1.3">
+        <doc xml:space="preserve"
+             filename="src/dex-gate.c"
+             line="361">Creates a lazy continuation which observes @next when @prerequisite rejects.
+
+The continuation adopts @next's result on rejection, otherwise it preserves
+@prerequisite's value. Activation and cancellation follow
+[ctor@Dex.Future.then_future].</doc>
+        <source-position filename="src/dex-future.h" line="123"/>
+        <return-value transfer-ownership="full">
+          <doc xml:space="preserve"
+               filename="src/dex-gate.c"
+               line="372">a lazy continuation</doc>
+          <type name="Future" c:type="DexFuture*"/>
+        </return-value>
+        <parameters>
+          <parameter name="prerequisite" transfer-ownership="full">
+            <doc xml:space="preserve"
+                 filename="src/dex-gate.c"
+                 line="363">the future to wait for first</doc>
+            <type name="Future" c:type="DexFuture*"/>
+          </parameter>
+          <parameter name="next" transfer-ownership="full">
+            <doc xml:space="preserve"
+                 filename="src/dex-gate.c"
+                 line="364">the future to observe after @prerequisite rejects</doc>
+            <type name="Future" c:type="DexFuture*"/>
+          </parameter>
+        </parameters>
+      </constructor>
       <constructor name="catch_loop" c:identifier="dex_future_catch_loop">
         <doc xml:space="preserve"
              filename="src/dex-future.c"
@@ -3971,7 +4003,7 @@ If @future resolves, then @callback will not be called.</doc>
 This is similar to [ctor@Dex.Future.catch] except that it will call
 @callback multiple times as each returned [class@Dex.Future] rejects,
 allowing for infinite loops.</doc>
-        <source-position filename="src/dex-future.h" line="135"/>
+        <source-position filename="src/dex-future.h" line="144"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4018,7 +4050,7 @@ allowing for infinite loops.</doc>
         <doc xml:space="preserve"
              filename="src/dex-future.c"
              line="718">Calls @callback when @future resolves or rejects.</doc>
-        <source-position filename="src/dex-future.h" line="140"/>
+        <source-position filename="src/dex-future.h" line="149"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4061,6 +4093,37 @@ allowing for infinite loops.</doc>
           </parameter>
         </parameters>
       </constructor>
+      <constructor name="finally_future"
+                   c:identifier="dex_future_finally_future"
+                   version="1.3">
+        <doc xml:space="preserve"
+             filename="src/dex-gate.c"
+             line="386">Creates a lazy continuation which observes @next when @prerequisite resolves or rejects.
+
+The continuation adopts @next's result. Activation and cancellation follow
+[ctor@Dex.Future.then_future].</doc>
+        <source-position filename="src/dex-future.h" line="126"/>
+        <return-value transfer-ownership="full">
+          <doc xml:space="preserve"
+               filename="src/dex-gate.c"
+               line="396">a lazy continuation</doc>
+          <type name="Future" c:type="DexFuture*"/>
+        </return-value>
+        <parameters>
+          <parameter name="prerequisite" transfer-ownership="full">
+            <doc xml:space="preserve"
+                 filename="src/dex-gate.c"
+                 line="388">the future to wait for first</doc>
+            <type name="Future" c:type="DexFuture*"/>
+          </parameter>
+          <parameter name="next" transfer-ownership="full">
+            <doc xml:space="preserve"
+                 filename="src/dex-gate.c"
+                 line="389">the future to observe after @prerequisite resolves or rejects</doc>
+            <type name="Future" c:type="DexFuture*"/>
+          </parameter>
+        </parameters>
+      </constructor>
       <constructor name="finally_loop" c:identifier="dex_future_finally_loop">
         <doc xml:space="preserve"
              filename="src/dex-future.c"
@@ -4069,7 +4132,7 @@ allowing for infinite loops.</doc>
 This is similar to [ctor@Dex.Future.finally] except that it will call
 @callback multiple times as each returned [class@Dex.Future] rejects or resolves,
 allowing for infinite loops.</doc>
-        <source-position filename="src/dex-future.h" line="145"/>
+        <source-position filename="src/dex-future.h" line="154"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4120,7 +4183,7 @@ allowing for infinite loops.</doc>
              filename="src/dex-future.c"
              line="836">Creates a new [class@Dex.Future] that resolves or rejects as soon as the
 first dependent future resolves or rejects, sharing the same result.</doc>
-        <source-position filename="src/dex-future.h" line="168"/>
+        <source-position filename="src/dex-future.h" line="177"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4149,7 +4212,7 @@ first dependent future resolves or rejects, sharing the same result.</doc>
              filename="src/dex-future.c"
              line="863">Creates a new [class@Dex.Future] that resolves or rejects as soon as the
 first dependent future resolves or rejects, sharing the same result.</doc>
-        <source-position filename="src/dex-future.h" line="171"/>
+        <source-position filename="src/dex-future.h" line="180"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4675,7 +4738,7 @@ This function does not require a scheduler on the calling thread.
 
 It is a programmer error to pass a future which is not a future set or
 to select a position outside the set.</doc>
-        <source-position filename="src/dex-future.h" line="174"/>
+        <source-position filename="src/dex-future.h" line="183"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future-select.c"
@@ -4703,7 +4766,7 @@ to select a position outside the set.</doc>
              line="559">Calls @callback when @future resolves.
 
 If @future rejects, then @callback will not be called.</doc>
-        <source-position filename="src/dex-future.h" line="120"/>
+        <source-position filename="src/dex-future.h" line="129"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4746,6 +4809,43 @@ If @future rejects, then @callback will not be called.</doc>
           </parameter>
         </parameters>
       </constructor>
+      <constructor name="then_future"
+                   c:identifier="dex_future_then_future"
+                   version="1.3">
+        <doc xml:space="preserve"
+             filename="src/dex-gate.c"
+             line="331">Creates a lazy continuation which observes @next when @prerequisite resolves.
+
+Observing the continuation activates @prerequisite. On success, it observes
+@next and adopts its result. Otherwise it propagates @prerequisite's error.
+
+Neither input is observed at construction until its result is observed.
+Use [class@Dex.Deferred] for @next to defer work after @prerequisite completes.
+
+Discarding rejects with %G_IO_ERROR_CANCELLED, discards the active observation,
+and releases unobserved inputs.</doc>
+        <source-position filename="src/dex-future.h" line="120"/>
+        <return-value transfer-ownership="full">
+          <doc xml:space="preserve"
+               filename="src/dex-gate.c"
+               line="347">a lazy continuation</doc>
+          <type name="Future" c:type="DexFuture*"/>
+        </return-value>
+        <parameters>
+          <parameter name="prerequisite" transfer-ownership="full">
+            <doc xml:space="preserve"
+                 filename="src/dex-gate.c"
+                 line="333">the future to wait for first</doc>
+            <type name="Future" c:type="DexFuture*"/>
+          </parameter>
+          <parameter name="next" transfer-ownership="full">
+            <doc xml:space="preserve"
+                 filename="src/dex-gate.c"
+                 line="334">the future to observe after @prerequisite resolves</doc>
+            <type name="Future" c:type="DexFuture*"/>
+          </parameter>
+        </parameters>
+      </constructor>
       <constructor name="then_loop" c:identifier="dex_future_then_loop">
         <doc xml:space="preserve"
              filename="src/dex-future.c"
@@ -4754,7 +4854,7 @@ If @future rejects, then @callback will not be called.</doc>
 This is similar to [ctor@Dex.Future.then] except that it will call
 @callback multiple times as each returned [class@Dex.Future] resolves or
 rejects, allowing for infinite loops.</doc>
-        <source-position filename="src/dex-future.h" line="125"/>
+        <source-position filename="src/dex-future.h" line="134"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4806,7 +4906,7 @@ rejects, allowing for infinite loops.</doc>
 result as @future, unless @deadline is reached first. If the deadline is
 reached first, the returned future rejects with %DEX_ERROR_TIMED_OUT and
 discards @future.</doc>
-        <source-position filename="src/dex-future.h" line="186"/>
+        <source-position filename="src/dex-future.h" line="195"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4837,7 +4937,7 @@ discards @future.</doc>
 result as @future, unless @usec microseconds elapses first. If the timeout
 elapses first, the returned future rejects with %DEX_ERROR_TIMED_OUT and
 discards @future.</doc>
-        <source-position filename="src/dex-future.h" line="183"/>
+        <source-position filename="src/dex-future.h" line="192"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4868,7 +4968,7 @@ discards @future.</doc>
 result as @future, unless @msec milliseconds elapses first. If the timeout
 elapses first, the returned future rejects with %DEX_ERROR_TIMED_OUT and
 discards @future.</doc>
-        <source-position filename="src/dex-future.h" line="180"/>
+        <source-position filename="src/dex-future.h" line="189"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4899,7 +4999,7 @@ discards @future.</doc>
 result as @future, unless @seconds elapses first. If the timeout elapses
 first, the returned future rejects with %DEX_ERROR_TIMED_OUT and discards
 @future.</doc>
-        <source-position filename="src/dex-future.h" line="177"/>
+        <source-position filename="src/dex-future.h" line="186"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4937,7 +5037,7 @@ intermediate code to become invalid when resuming the stack. For example,
 if a foreach-style function taking a callback was to suspend from the
 callback, undefined behavior may occur such as thread-local-storage
 having changed.</doc>
-        <source-position filename="src/dex-future.h" line="196"/>
+        <source-position filename="src/dex-future.h" line="205"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-fiber.c"
@@ -4960,7 +5060,7 @@ having changed.</doc>
              line="1869">Awaits on @future and returns the gboolean result.
 
 If the result is not a `gboolean`, @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="199"/>
+        <source-position filename="src/dex-future.h" line="208"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -4980,7 +5080,7 @@ If the result is not a `gboolean`, @error is set.</doc>
         <doc xml:space="preserve"
              filename="src/dex-future.c"
              line="1789">Awaits on @future and returns the %G_TYPE_BOXED based result.</doc>
-        <source-position filename="src/dex-future.h" line="238"/>
+        <source-position filename="src/dex-future.h" line="247"/>
         <return-value transfer-ownership="full" nullable="1">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5002,7 +5102,7 @@ If the result is not a `gboolean`, @error is set.</doc>
              line="1733">Awaits on @future and returns the result as an double.
 
 The resolved value must be of type %G_TYPE_DOUBLE or @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="217"/>
+        <source-position filename="src/dex-future.h" line="226"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5024,7 +5124,7 @@ The resolved value must be of type %G_TYPE_DOUBLE or @error is set.</doc>
              line="1925">Awaits on @future and returns the enum result.
 
 If the result is not a %G_TYPE_ENUM, @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="202"/>
+        <source-position filename="src/dex-future.h" line="211"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5049,7 +5149,7 @@ If the result is not a %G_TYPE_ENUM, @error is set.</doc>
              line="1590">Awaits on @future and returns the resulting file-descriptor.
 
 The resolved value must be of type %DEX_TYPE_FD or @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="205"/>
+        <source-position filename="src/dex-future.h" line="214"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5072,7 +5172,7 @@ The resolved value must be of type %DEX_TYPE_FD or @error is set.</doc>
              line="1953">Awaits on @future and returns the flags result.
 
 If the result is not a %G_TYPE_FLAGS, @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="208"/>
+        <source-position filename="src/dex-future.h" line="217"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5094,7 +5194,7 @@ If the result is not a %G_TYPE_FLAGS, @error is set.</doc>
              line="1761">Awaits on @future and returns the result as an float.
 
 The resolved value must be of type %G_TYPE_FLOAT or @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="214"/>
+        <source-position filename="src/dex-future.h" line="223"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5116,7 +5216,7 @@ The resolved value must be of type %G_TYPE_FLOAT or @error is set.</doc>
              line="1621">Awaits on @future and returns the result as an int.
 
 The resolved value must be of type %G_TYPE_INT or @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="223"/>
+        <source-position filename="src/dex-future.h" line="232"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5138,7 +5238,7 @@ The resolved value must be of type %G_TYPE_INT or @error is set.</doc>
              line="1677">Awaits on @future and returns the result as an int64.
 
 The resolved value must be of type %G_TYPE_INT64 or @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="229"/>
+        <source-position filename="src/dex-future.h" line="238"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5158,7 +5258,7 @@ The resolved value must be of type %G_TYPE_INT64 or @error is set.</doc>
         <doc xml:space="preserve"
              filename="src/dex-future.c"
              line="1843">Awaits on @future and returns the [class@GObject.Object]-based result.</doc>
-        <source-position filename="src/dex-future.h" line="241"/>
+        <source-position filename="src/dex-future.h" line="250"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5180,7 +5280,7 @@ The resolved value must be of type %G_TYPE_INT64 or @error is set.</doc>
              line="1562">Calls [method@Dex.Future.await] and returns the value of
 [method@GObject.Value.get_pointer], otherwise @error is set if the future
 rejected.</doc>
-        <source-position filename="src/dex-future.h" line="220"/>
+        <source-position filename="src/dex-future.h" line="229"/>
         <return-value transfer-ownership="none" nullable="1">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5202,7 +5302,7 @@ rejected.</doc>
              line="1897">Awaits on @future and returns the string result.
 
 If the result is not a %G_TYPE_STRING, @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="211"/>
+        <source-position filename="src/dex-future.h" line="220"/>
         <return-value transfer-ownership="full" nullable="1">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5224,7 +5324,7 @@ If the result is not a %G_TYPE_STRING, @error is set.</doc>
              line="1649">Awaits on @future and returns the result as an uint.
 
 The resolved value must be of type %G_TYPE_UINT or @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="226"/>
+        <source-position filename="src/dex-future.h" line="235"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5246,7 +5346,7 @@ The resolved value must be of type %G_TYPE_UINT or @error is set.</doc>
              line="1705">Awaits on @future and returns the result as an uint64.
 
 The resolved value must be of type %G_TYPE_UINT64 or @error is set.</doc>
-        <source-position filename="src/dex-future.h" line="232"/>
+        <source-position filename="src/dex-future.h" line="241"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5269,7 +5369,7 @@ The resolved value must be of type %G_TYPE_UINT64 or @error is set.</doc>
         <doc xml:space="preserve"
              filename="src/dex-future.c"
              line="1815">Awaits on @future and returns the %G_TYPE_VARIANT based result.</doc>
-        <source-position filename="src/dex-future.h" line="235"/>
+        <source-position filename="src/dex-future.h" line="244"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-future.c"
@@ -5290,7 +5390,7 @@ The resolved value must be of type %G_TYPE_UINT64 or @error is set.</doc>
              filename="src/dex-future.c"
              line="2010">Disowns a future, allowing it to run to completion even though there may
 be no observer interested in the futures completion or rejection.</doc>
-        <source-position filename="src/dex-future.h" line="194"/>
+        <source-position filename="src/dex-future.h" line="203"/>
         <return-value transfer-ownership="none">
           <type name="none" c:type="void"/>
         </return-value>
@@ -5304,7 +5404,7 @@ be no observer interested in the futures completion or rejection.</doc>
         </parameters>
       </method>
       <method name="get_name" c:identifier="dex_future_get_name">
-        <source-position filename="src/dex-future.h" line="189"/>
+        <source-position filename="src/dex-future.h" line="198"/>
         <return-value transfer-ownership="none">
           <type name="utf8" c:type="const char*"/>
         </return-value>
@@ -5433,7 +5533,7 @@ be no observer interested in the futures completion or rejection.</doc>
 
 @name will not be copied, so it must be static/internal which can be done
 either by using string literals or by using [func@GLib.intern_string].</doc>
-        <source-position filename="src/dex-future.h" line="191"/>
+        <source-position filename="src/dex-future.h" line="200"/>
         <return-value transfer-ownership="none">
           <type name="none" c:type="void"/>
         </return-value>
@@ -9290,35 +9390,48 @@ to a value or reject with error.</doc>
            glib:fundamental="1">
       <doc xml:space="preserve"
            filename="src/dex-thread-pool.c"
-           line="31">`DexThreadPool` is a thread pool for managing native OS threads similar
+           line="32">`DexThreadPool` is a thread pool for managing native OS threads similar
 to [struct@GLib.ThreadPool].
 
 The threads managed by `DexThreadPool` do not contain a
-[class@Dex.Scheduler] which means that you cannot await
-futures or schedule [class@Dex.Block] from a worker thread.
+[class@Dex.Scheduler] which means that you cannot await futures.
+
+Use [ctor@Dex.Block.new] to create a block on a thread-pool
+thread when necessary so that you may specify a scheduler instead
+of using [ctor@Dex.Future.then], [ctor@Dex.Future.catch],
+[ctor@Dex.Future.finally] or similar.
 
 Threads are created up-front from [ctor@Dex.ThreadPool.new].
 
+Releasing the last pool reference begins a non-blocking drain. Use
+[method@Dex.ThreadPool.close] to wait for shutdown to complete.
+
 `DexThreadPool` primarily exists for situations where you are
 using blocking external libraries and want to avoid calling
-[func@Dex.thread_spawn] without any sort of queuing or bounding
-on the permitted concurrency.</doc>
+[func@Dex.thread_spawn] without any sort of queuing or restriction
+on the permitted concurrency.
+
+Before 1.3, a thread-pool worker would wait for the returned
+[class@Dex.Future] from the worker to complete before yielding
+the thread back to the pool. Since 1.3, the worker becomes immediately
+available but [method@Dex.ThreadPool.close] with a request to drain
+will continue to wait for those futures to complete.</doc>
       <constructor name="new" c:identifier="dex_thread_pool_new" version="1.2">
         <doc xml:space="preserve"
              filename="src/dex-thread-pool.c"
-             line="214">Creates a fixed-size pool of reusable operating system threads.</doc>
+             line="388">Creates a fixed-size pool of reusable operating system threads.</doc>
         <source-position filename="src/dex-thread-pool.h" line="48"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-thread-pool.c"
-               line="220">a new `DexThreadPool`</doc>
+               line="394">a new `DexThreadPool`</doc>
           <type name="ThreadPool" c:type="DexThreadPool*"/>
         </return-value>
         <parameters>
           <parameter name="n_threads" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="216">the number of threads to create</doc>
+                 line="390">the number of threads to create</doc>
             <type name="guint" c:type="guint"/>
           </parameter>
         </parameters>
@@ -9326,25 +9439,35 @@ on the permitted concurrency.</doc>
       <method name="close" c:identifier="dex_thread_pool_close">
         <doc xml:space="preserve"
              filename="src/dex-thread-pool.c"
-             line="404">Begins shutting down the pool and prevents new submissions.</doc>
+             line="534">Begins shutting down the pool and prevents new submissions.
+
+%DEX_THREAD_POOL_SHUTDOWN_DRAIN runs all accepted callbacks.
+%DEX_THREAD_POOL_SHUTDOWN_CANCEL_QUEUED rejects callbacks still in the queue
+with %DEX_ERROR_SEMAPHORE_CLOSED. Already claimed callbacks continue in
+either mode.
+
+Shutdown waits for started callbacks and their returned futures to complete.
+
+The first close request determines the policy. Further calls return the same
+future even after shutdown completes.</doc>
         <source-position filename="src/dex-thread-pool.h" line="58"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-thread-pool.c"
-               line="411">a future that resolves when shutdown completes</doc>
+               line="551">a future that resolves when shutdown completes</doc>
           <type name="Future" c:type="DexFuture*"/>
         </return-value>
         <parameters>
           <instance-parameter name="pool" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="406">a `DexThreadPool`</doc>
+                 line="536">a `DexThreadPool`</doc>
             <type name="ThreadPool" c:type="DexThreadPool*"/>
           </instance-parameter>
           <parameter name="mode" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="407">shutdown policy for queued work</doc>
+                 line="537">shutdown policy for queued work</doc>
             <type name="ThreadPoolShutdownMode"
                   c:type="DexThreadPoolShutdownMode"/>
           </parameter>
@@ -9355,19 +9478,19 @@ on the permitted concurrency.</doc>
               version="1.2">
         <doc xml:space="preserve"
              filename="src/dex-thread-pool.c"
-             line="257">Gets the fixed number of threads owned by the pool.</doc>
+             line="443">Gets the fixed number of threads owned by the pool.</doc>
         <source-position filename="src/dex-thread-pool.h" line="50"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-thread-pool.c"
-               line="263">the number of threads in the pool</doc>
+               line="449">the number of threads in the pool</doc>
           <type name="guint" c:type="guint"/>
         </return-value>
         <parameters>
           <instance-parameter name="pool" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="259">a `DexThreadPool`</doc>
+                 line="445">a `DexThreadPool`</doc>
             <type name="ThreadPool" c:type="DexThreadPool*"/>
           </instance-parameter>
         </parameters>
@@ -9377,10 +9500,16 @@ on the permitted concurrency.</doc>
               version="1.2">
         <doc xml:space="preserve"
              filename="src/dex-thread-pool.c"
-             line="275">Queues blocking work to run on one of the pool's reusable threads.
+             line="461">Queues blocking work to run on one of the pool's reusable threads.
 
-Callback data is freed on the submitting thread's scheduler, or the default
-scheduler if there is none. This may happen after the future completes.
+The returned future adopts the value or error of the future returned by
+@thread_func. Returning %NULL resolves to %TRUE. The worker can run another
+job as soon as @thread_func returns, without waiting for its future.
+
+Callback data remains alive until the returned result completes, even if the
+submission future is dropped or discarded. It is freed on the submitting
+thread's scheduler, or the default scheduler if there is none. Destruction
+may happen after the submission future completes.
 
 The provided @thread_name is applied to the returned future using
 `dex_future_set_static_name()` so that tracing and debugging tools can
@@ -9389,14 +9518,14 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-thread-pool.c"
-               line="292">a future that resolves when the work completes</doc>
+               line="484">a future that resolves when the work completes</doc>
           <type name="Future" c:type="DexFuture*"/>
         </return-value>
         <parameters>
           <instance-parameter name="pool" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="277">a `DexThreadPool`</doc>
+                 line="463">a `DexThreadPool`</doc>
             <type name="ThreadPool" c:type="DexThreadPool*"/>
           </instance-parameter>
           <parameter name="thread_name"
@@ -9405,7 +9534,7 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
                      allow-none="1">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="278">the name to use for debugging the returned future</doc>
+                 line="464">the name to use for debugging the returned future</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
           <parameter name="thread_func"
@@ -9415,7 +9544,7 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
                      destroy="3">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="279">the function to run on a pooled thread</doc>
+                 line="465">the function to run on a pooled thread</doc>
             <type name="ThreadFunc" c:type="DexThreadFunc"/>
           </parameter>
           <parameter name="user_data"
@@ -9424,7 +9553,7 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
                      allow-none="1">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="280">closure data for @thread_func</doc>
+                 line="466">closure data for @thread_func</doc>
             <type name="gpointer" c:type="gpointer"/>
           </parameter>
           <parameter name="user_data_destroy"
@@ -9432,7 +9561,7 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
                      scope="async">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="281">destroy notify for @user_data</doc>
+                 line="467">destroy notify for @user_data</doc>
             <type name="GLib.DestroyNotify" c:type="GDestroyNotify"/>
           </parameter>
         </parameters>
@@ -12197,12 +12326,12 @@ This runs [func@GLib.find_program_in_path] on a dedicated thread.</doc>
     <function-macro name="future_new_false"
                     c:identifier="dex_future_new_false"
                     introspectable="0">
-      <source-position filename="src/dex-future.h" line="290"/>
+      <source-position filename="src/dex-future.h" line="302"/>
     </function-macro>
     <function-macro name="future_new_true"
                     c:identifier="dex_future_new_true"
                     introspectable="0">
-      <source-position filename="src/dex-future.h" line="289"/>
+      <source-position filename="src/dex-future.h" line="301"/>
     </function-macro>
     <function name="get_major_version"
               c:identifier="dex_get_major_version"
@@ -13070,7 +13199,7 @@ instances such as [class@Dex.Future].</doc>
     <function-macro name="return_error_if_fail"
                     c:identifier="dex_return_error_if_fail"
                     introspectable="0">
-      <source-position filename="src/dex-future.h" line="292"/>
+      <source-position filename="src/dex-future.h" line="304"/>
       <parameters>
         <parameter name="expr">
         </parameter>
