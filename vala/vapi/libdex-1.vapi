@@ -789,6 +789,9 @@ namespace Dex {
 	[Version (since = "1.1")]
 	public static Dex.Future find_program_in_path (string program);
 	[CCode (cheader_filename = "libdex.h")]
+	[Version (since = "1.3")]
+	public static uint get_available_parallelism ();
+	[CCode (cheader_filename = "libdex.h")]
 	[Version (since = "1.1")]
 	public static int get_major_version ();
 	[CCode (cheader_filename = "libdex.h")]
@@ -901,6 +904,9 @@ namespace Dex {
 	[CCode (cheader_filename = "libdex.h")]
 	[Version (since = "1.0")]
 	public static bool thread_wait_for (owned Dex.Future future) throws GLib.Error;
+	[CCode (cheader_filename = "libdex.h")]
+	[Version (since = "1.3")]
+	public static bool thread_wait_for_unsafe (owned Dex.Future future) throws GLib.Error;
 	[CCode (cheader_filename = "libdex.h")]
 	[Version (since = "1.2")]
 	public static Dex.Future tls_connection_handshake (GLib.TlsConnection tls_connection, int io_priority);

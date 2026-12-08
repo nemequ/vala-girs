@@ -185,6 +185,7 @@ namespace Adw {
 		public void add_prefix (Gtk.Widget widget);
 		public void add_suffix (Gtk.Widget widget);
 		public unowned Gtk.Widget? get_activatable_widget ();
+		[Version (since = "1.11")]
 		public unowned Gtk.Widget? get_body ();
 		[Version (deprecated = true, deprecated_since = "1.3")]
 		public unowned string? get_icon_name ();
@@ -195,6 +196,7 @@ namespace Adw {
 		public int get_title_lines ();
 		public void remove (Gtk.Widget widget);
 		public void set_activatable_widget (Gtk.Widget? widget);
+		[Version (since = "1.11")]
 		public void set_body (Gtk.Widget? body);
 		[Version (deprecated = true, deprecated_since = "1.3")]
 		public void set_icon_name (string? icon_name);
@@ -204,6 +206,7 @@ namespace Adw {
 		public void set_subtitle_selectable (bool subtitle_selectable);
 		public void set_title_lines (int title_lines);
 		public Gtk.Widget activatable_widget { get; set; }
+		[Version (since = "1.11")]
 		public Gtk.Widget body { get; set; }
 		[Version (deprecated = true, deprecated_since = "1.3")]
 		public string icon_name { get; set; }
