@@ -158,11 +158,11 @@ namespace Dex {
 		[CCode (has_construct_function = false)]
 		protected Future ();
 		[CCode (cname = "dex_future_all_racev", has_construct_function = false)]
-		public Future.all_racev ([CCode (array_length_cname = "n_futures", array_length_pos = 1.1, array_length_type = "guint")] Dex.Future[] futures);
+		public Future.all_racev ([CCode (array_length_cname = "n_futures", array_length_pos = 1.1, array_length_type = "guint")] Dex.Future[]? futures);
 		[CCode (cname = "dex_future_allv", has_construct_function = false)]
-		public Future.allv ([CCode (array_length_cname = "n_futures", array_length_pos = 1.1, array_length_type = "guint")] Dex.Future[] futures);
+		public Future.allv ([CCode (array_length_cname = "n_futures", array_length_pos = 1.1, array_length_type = "guint")] Dex.Future[]? futures);
 		[CCode (cname = "dex_future_anyv", has_construct_function = false)]
-		public Future.anyv ([CCode (array_length_cname = "n_futures", array_length_pos = 1.1, array_length_type = "guint")] Dex.Future[] futures);
+		public Future.anyv ([CCode (array_length_cname = "n_futures", array_length_pos = 1.1, array_length_type = "guint")] Dex.Future[]? futures);
 		[CCode (cname = "dex_await")]
 		[DestroysInstance]
 		public bool await () throws GLib.Error;
@@ -233,7 +233,7 @@ namespace Dex {
 		[CCode (cname = "dex_future_finally_loop", has_construct_function = false)]
 		public Future.finally_loop (owned Dex.Future future, owned Dex.FutureCallback callback);
 		[CCode (cname = "dex_future_firstv", has_construct_function = false)]
-		public Future.firstv ([CCode (array_length_cname = "n_futures", array_length_pos = 1.1, array_length_type = "guint")] Dex.Future[] futures);
+		public Future.firstv ([CCode (array_length_cname = "n_futures", array_length_pos = 1.1, array_length_type = "guint")] Dex.Future[]? futures);
 		[CCode (has_construct_function = false)]
 		public Future.for_boolean (bool v_bool);
 		[CCode (has_construct_function = false)]
@@ -264,6 +264,9 @@ namespace Dex {
 		public Future.for_uint64 (uint64 v_uint64);
 		[CCode (has_construct_function = false)]
 		public Future.for_value (GLib.Value value);
+		[CCode (has_construct_function = false)]
+		[Version (since = "1.3")]
+		public Future.for_weak_object (GLib.Object value);
 		public unowned string get_name ();
 		public Dex.FutureStatus get_status ();
 		public unowned GLib.Value? get_value () throws GLib.Error;
@@ -290,6 +293,8 @@ namespace Dex {
 		public Future.then_future (owned Dex.Future prerequisite, owned Dex.Future next);
 		[CCode (cname = "dex_future_then_loop", has_construct_function = false)]
 		public Future.then_loop (owned Dex.Future future, owned Dex.FutureCallback callback);
+		[CCode (cname = "dex_future_with_cancellable", has_construct_function = false)]
+		public Future.with_cancellable (owned Dex.Future future, GLib.Cancellable? cancellable = null);
 		[CCode (cname = "dex_future_with_deadline", has_construct_function = false)]
 		[Version (since = "1.2")]
 		public Future.with_deadline (owned Dex.Future future, int64 deadline);
@@ -589,7 +594,8 @@ namespace Dex {
 		TYPE_NOT_SUPPORTED,
 		FIBER_CANCELLED,
 		INVALID_TRANSITION,
-		NO_RESULT;
+		NO_RESULT,
+		OBJECT_DISPOSED;
 		public static GLib.Quark quark ();
 	}
 	[CCode (cheader_filename = "libdex.h", instance_pos = 1.9)]
@@ -674,6 +680,8 @@ namespace Dex {
 	[CCode (cheader_filename = "libdex.h")]
 	[Version (since = "0.4")]
 	public static Dex.Future dbus_connection_send_message_with_reply (GLib.DBusConnection connection, GLib.DBusMessage message, GLib.DBusSendMessageFlags flags, int timeout_msec, out uint32 out_serial);
+	[CCode (cheader_filename = "libdex.h")]
+	public static Dex.Future dbus_proxy_new (GLib.DBusConnection connection, GLib.DBusProxyFlags flags, GLib.DBusInterfaceInfo? info, string? name, string object_path, string interface_name);
 	[CCode (cheader_filename = "libdex.h")]
 	[Version (since = "1.2")]
 	public static Dex.Future dtls_connection_close (GLib.DtlsConnection dtls_connection, int io_priority);

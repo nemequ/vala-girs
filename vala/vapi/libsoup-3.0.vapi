@@ -94,7 +94,7 @@ namespace Soup {
 	public sealed class AuthDomainDigest : Soup.AuthDomain {
 		[CCode (has_construct_function = false, type = "SoupAuthDomain*")]
 		public AuthDomainDigest (string optname1, ...);
-		public static string encode_password (string username, string realm, string password);
+		public static string? encode_password (string username, string realm, string password);
 		public void set_auth_callback (owned Soup.AuthDomainDigestAuthCallback callback);
 		[NoAccessorMethod]
 		public Soup.AuthDomainDigestAuthCallback auth_callback { get; set; }
