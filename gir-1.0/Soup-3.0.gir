@@ -975,6 +975,8 @@ passing %SOUP_TYPE_AUTH_BASIC.</doc>
            filename="libsoup/auth/soup-auth-digest.c"
            line="48">HTTP "Digest" authentication.
 
+The MD5, MD5-sess, SHA-256 and SHA-256-sess algorithms are supported.
+
 [class@Session]s support this by default; if you want to disable
 support for it, call [method@Session.remove_feature_by_type]
 passing %SOUP_TYPE_AUTH_DIGEST.</doc>
@@ -1860,7 +1862,7 @@ are optional.</doc>
                 c:identifier="soup_auth_domain_digest_encode_password">
         <doc xml:space="preserve"
              filename="libsoup/server/soup-auth-domain-digest.c"
-             line="424">Encodes the username/realm/password triplet for Digest
+             line="425">Encodes the username/realm/password triplet for Digest
 authentication.
 
 That is, it returns a stringified MD5 hash of
@@ -1880,7 +1882,7 @@ the encoded password stored in an Apache .htdigest file.)</doc>
         <return-value transfer-ownership="full" nullable="1">
           <doc xml:space="preserve"
                filename="libsoup/server/soup-auth-domain-digest.c"
-               line="446">the encoded password, or %NULL if MD5 is not
+               line="447">the encoded password, or %NULL if MD5 is not
   available</doc>
           <type name="utf8" c:type="char*"/>
         </return-value>
@@ -1888,19 +1890,19 @@ the encoded password stored in an Apache .htdigest file.)</doc>
           <parameter name="username" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/server/soup-auth-domain-digest.c"
-                 line="426">a username</doc>
+                 line="427">a username</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
           <parameter name="realm" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/server/soup-auth-domain-digest.c"
-                 line="427">an auth realm name</doc>
+                 line="428">an auth realm name</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
           <parameter name="password" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/server/soup-auth-domain-digest.c"
-                 line="428">the password for @username in @realm</doc>
+                 line="429">the password for @username in @realm</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
         </parameters>
@@ -1971,13 +1973,13 @@ set the callback at construct time.</doc>
                    value="soup_auth_domain_digest_set_auth_callback"/>
         <doc xml:space="preserve"
              filename="libsoup/server/soup-auth-domain-digest.c"
-             line="513">The [callback@AuthDomainDigestAuthCallback].</doc>
+             line="516">The [callback@AuthDomainDigestAuthCallback].</doc>
         <type name="AuthDomainDigestAuthCallback" c:type="gpointer"/>
       </property>
       <property name="auth-data" writable="1" transfer-ownership="none">
         <doc xml:space="preserve"
              filename="libsoup/server/soup-auth-domain-digest.c"
-             line="524">The data to pass to the [callback@AuthDomainDigestAuthCallback].</doc>
+             line="527">The data to pass to the [callback@AuthDomainDigestAuthCallback].</doc>
         <type name="gpointer" c:type="gpointer"/>
       </property>
     </class>
@@ -5387,7 +5389,7 @@ policies.</doc>
            glib:type-struct="HSTSEnforcerDBClass">
       <doc xml:space="preserve"
            filename="libsoup/hsts/soup-hsts-enforcer-db.c"
-           line="21">Persistent HTTP Strict Transport Security enforcer.
+           line="22">Persistent HTTP Strict Transport Security enforcer.
 
 [class@HSTSEnforcerDB] is a [class@HSTSEnforcer] that uses a SQLite
 database as a backend for persistency.</doc>
@@ -5397,7 +5399,7 @@ database as a backend for persistency.</doc>
       <constructor name="new" c:identifier="soup_hsts_enforcer_db_new">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-enforcer-db.c"
-             line="103">Creates a [class@HSTSEnforcerDB].
+             line="104">Creates a [class@HSTSEnforcerDB].
 
 @filename will be read in during the initialization of a
 [class@HSTSEnforcerDB], in order to create an initial set of HSTS
@@ -5410,14 +5412,14 @@ and initialized. Changes to the policies during the lifetime of a
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-enforcer-db.c"
-               line="116">the new #SoupHSTSEnforcer</doc>
+               line="117">the new #SoupHSTSEnforcer</doc>
           <type name="HSTSEnforcer" c:type="SoupHSTSEnforcer*"/>
         </return-value>
         <parameters>
           <parameter name="filename" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-enforcer-db.c"
-                 line="105">the filename of the database to read/write from.</doc>
+                 line="106">the filename of the database to read/write from.</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
         </parameters>
@@ -5429,7 +5431,7 @@ and initialized. Changes to the policies during the lifetime of a
                 default-value="NULL">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-enforcer-db.c"
-             line="329">The filename of the SQLite database where HSTS policies are stored.</doc>
+             line="332">The filename of the SQLite database where HSTS policies are stored.</doc>
         <type name="utf8" c:type="gchar*"/>
       </property>
     </class>
@@ -5478,7 +5480,8 @@ represented by this object must be enforced.
 
 @max_age is used to set the "expires" attribute on the policy; pass
 %SOUP_HSTS_POLICY_MAX_AGE_PAST for an already-expired policy, or a
-lifetime in seconds.
+lifetime in seconds. Values larger than %G_MAXINT64 are clamped to
+%G_MAXINT64.
 
 If @include_subdomains is %TRUE, the strict transport security policy
 must also be enforced on all subdomains of @domain.</doc>
@@ -5486,7 +5489,7 @@ must also be enforced on all subdomains of @domain.</doc>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="138">a new #SoupHSTSPolicy.</doc>
+               line="139">a new #SoupHSTSPolicy.</doc>
           <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
         </return-value>
         <parameters>
@@ -5514,13 +5517,13 @@ must also be enforced on all subdomains of @domain.</doc>
                    c:identifier="soup_hsts_policy_new_from_response">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="241">Parses @msg's first "Strict-Transport-Security" response header and
+             line="256">Parses @msg's first "Strict-Transport-Security" response header and
 returns a [struct@HSTSPolicy].</doc>
         <source-position filename="libsoup/hsts/soup-hsts-policy.h" line="39"/>
         <return-value transfer-ownership="full" nullable="1">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="248">a new #SoupHSTSPolicy, or %NULL if no valid
+               line="263">a new #SoupHSTSPolicy, or %NULL if no valid
   "Strict-Transport-Security" response header was found.</doc>
           <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
         </return-value>
@@ -5528,7 +5531,7 @@ returns a [struct@HSTSPolicy].</doc>
           <parameter name="msg" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="243">a #SoupMessage</doc>
+                 line="258">a #SoupMessage</doc>
             <type name="Message" c:type="SoupMessage*"/>
           </parameter>
         </parameters>
@@ -5536,40 +5539,40 @@ returns a [struct@HSTSPolicy].</doc>
       <constructor name="new_full" c:identifier="soup_hsts_policy_new_full">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="166">Full version of [ctor@HSTSPolicy.new], to use with an existing
-expiration date.
+             line="177">Full version of [ctor@HSTSPolicy.new], to use with an existing
+expiration date. As there, @max_age is clamped to %G_MAXINT64.
 
 See [ctor@HSTSPolicy.new] for details.</doc>
         <source-position filename="libsoup/hsts/soup-hsts-policy.h" line="31"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="178">a new #SoupHSTSPolicy.</doc>
+               line="189">a new #SoupHSTSPolicy.</doc>
           <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
         </return-value>
         <parameters>
           <parameter name="domain" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="168">policy domain or hostname</doc>
+                 line="179">policy domain or hostname</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
           <parameter name="max_age" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="169">max age of the policy</doc>
+                 line="180">max age of the policy</doc>
             <type name="gulong" c:type="unsigned long"/>
           </parameter>
           <parameter name="expires" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="170">the date of expiration of the policy or %NULL for a permanent policy</doc>
+                 line="181">the date of expiration of the policy or %NULL for a permanent policy</doc>
             <type name="GLib.DateTime" c:type="GDateTime*"/>
           </parameter>
           <parameter name="include_subdomains" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="171">%TRUE if the policy applies on subdomains</doc>
+                 line="182">%TRUE if the policy applies on subdomains</doc>
             <type name="gboolean" c:type="gboolean"/>
           </parameter>
         </parameters>
@@ -5578,7 +5581,7 @@ See [ctor@HSTSPolicy.new] for details.</doc>
                    c:identifier="soup_hsts_policy_new_session_policy">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="209">Creates a new session [struct@HSTSPolicy] with the given attributes.
+             line="224">Creates a new session [struct@HSTSPolicy] with the given attributes.
 
 A session policy is a policy that is valid during the lifetime of
 the [class@HSTSEnforcer] it is added to. Contrary to regular policies,
@@ -5595,20 +5598,20 @@ must also be enforced on all subdomains of @domain.</doc>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="228">a new #SoupHSTSPolicy.</doc>
+               line="243">a new #SoupHSTSPolicy.</doc>
           <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
         </return-value>
         <parameters>
           <parameter name="domain" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="211">policy domain or hostname</doc>
+                 line="226">policy domain or hostname</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
           <parameter name="include_subdomains" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="212">%TRUE if the policy applies on sub domains</doc>
+                 line="227">%TRUE if the policy applies on sub domains</doc>
             <type name="gboolean" c:type="gboolean"/>
           </parameter>
         </parameters>
@@ -5662,7 +5665,7 @@ must also be enforced on all subdomains of @domain.</doc>
       <method name="free" c:identifier="soup_hsts_policy_free">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="410">Frees @policy.</doc>
+             line="425">Frees @policy.</doc>
         <source-position filename="libsoup/hsts/soup-hsts-policy.h" line="56"/>
         <return-value transfer-ownership="none">
           <type name="none" c:type="void"/>
@@ -5671,7 +5674,7 @@ must also be enforced on all subdomains of @domain.</doc>
           <instance-parameter name="policy" transfer-ownership="full">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="412">a #SoupHSTSPolicy</doc>
+                 line="427">a #SoupHSTSPolicy</doc>
             <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
           </instance-parameter>
         </parameters>
@@ -5679,19 +5682,19 @@ must also be enforced on all subdomains of @domain.</doc>
       <method name="get_domain" c:identifier="soup_hsts_policy_get_domain">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="310">Gets @policy's domain.</doc>
+             line="325">Gets @policy's domain.</doc>
         <source-position filename="libsoup/hsts/soup-hsts-policy.h" line="47"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="316">@policy's domain.</doc>
+               line="331">@policy's domain.</doc>
           <type name="utf8" c:type="const char*"/>
         </return-value>
         <parameters>
           <instance-parameter name="policy" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="312">a #SoupHSTSPolicy</doc>
+                 line="327">a #SoupHSTSPolicy</doc>
             <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
           </instance-parameter>
         </parameters>
@@ -5699,19 +5702,19 @@ must also be enforced on all subdomains of @domain.</doc>
       <method name="get_expires" c:identifier="soup_hsts_policy_get_expires">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="378">Returns the expiration date for @policy.</doc>
+             line="393">Returns the expiration date for @policy.</doc>
         <source-position filename="libsoup/hsts/soup-hsts-policy.h" line="59"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="384">A #GDateTime or %NULL if unset</doc>
+               line="399">A #GDateTime or %NULL if unset</doc>
           <type name="GLib.DateTime" c:type="GDateTime*"/>
         </return-value>
         <parameters>
           <instance-parameter name="policy" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="380">a #SoupHSTSPolicy</doc>
+                 line="395">a #SoupHSTSPolicy</doc>
             <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
           </instance-parameter>
         </parameters>
@@ -5719,19 +5722,19 @@ must also be enforced on all subdomains of @domain.</doc>
       <method name="get_max_age" c:identifier="soup_hsts_policy_get_max_age">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="394">Returns the max age for @policy.</doc>
+             line="409">Returns the max age for @policy.</doc>
         <source-position filename="libsoup/hsts/soup-hsts-policy.h" line="62"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="400">Max age in seconds</doc>
+               line="415">Max age in seconds</doc>
           <type name="gulong" c:type="gulong"/>
         </return-value>
         <parameters>
           <instance-parameter name="policy" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="396">a #SoupHSTSPolicy</doc>
+                 line="411">a #SoupHSTSPolicy</doc>
             <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
           </instance-parameter>
         </parameters>
@@ -5740,19 +5743,19 @@ must also be enforced on all subdomains of @domain.</doc>
               c:identifier="soup_hsts_policy_includes_subdomains">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="344">Gets whether @policy include its subdomains.</doc>
+             line="359">Gets whether @policy include its subdomains.</doc>
         <source-position filename="libsoup/hsts/soup-hsts-policy.h" line="51"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="350">%TRUE if @policy includes subdomains, %FALSE otherwise.</doc>
+               line="365">%TRUE if @policy includes subdomains, %FALSE otherwise.</doc>
           <type name="gboolean" c:type="gboolean"/>
         </return-value>
         <parameters>
           <instance-parameter name="policy" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="346">a #SoupHSTSPolicy</doc>
+                 line="361">a #SoupHSTSPolicy</doc>
             <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
           </instance-parameter>
         </parameters>
@@ -5760,21 +5763,21 @@ must also be enforced on all subdomains of @domain.</doc>
       <method name="is_expired" c:identifier="soup_hsts_policy_is_expired">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="326">Gets whether @policy is expired.
+             line="341">Gets whether @policy is expired.
 
 Permanent policies never expire.</doc>
         <source-position filename="libsoup/hsts/soup-hsts-policy.h" line="49"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="334">%TRUE if @policy is expired, %FALSE otherwise.</doc>
+               line="349">%TRUE if @policy is expired, %FALSE otherwise.</doc>
           <type name="gboolean" c:type="gboolean"/>
         </return-value>
         <parameters>
           <instance-parameter name="policy" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="328">a #SoupHSTSPolicy</doc>
+                 line="343">a #SoupHSTSPolicy</doc>
             <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
           </instance-parameter>
         </parameters>
@@ -5783,21 +5786,21 @@ Permanent policies never expire.</doc>
               c:identifier="soup_hsts_policy_is_session_policy">
         <doc xml:space="preserve"
              filename="libsoup/hsts/soup-hsts-policy.c"
-             line="360">Gets whether @policy is a non-permanent, non-expirable session policy.
+             line="375">Gets whether @policy is a non-permanent, non-expirable session policy.
 
 See [ctor@HSTSPolicy.new_session_policy] for details.</doc>
         <source-position filename="libsoup/hsts/soup-hsts-policy.h" line="53"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="libsoup/hsts/soup-hsts-policy.c"
-               line="368">%TRUE if @policy is permanent, %FALSE otherwise</doc>
+               line="383">%TRUE if @policy is permanent, %FALSE otherwise</doc>
           <type name="gboolean" c:type="gboolean"/>
         </return-value>
         <parameters>
           <instance-parameter name="policy" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="libsoup/hsts/soup-hsts-policy.c"
-                 line="362">a #SoupHSTSPolicy</doc>
+                 line="377">a #SoupHSTSPolicy</doc>
             <type name="HSTSPolicy" c:type="SoupHSTSPolicy*"/>
           </instance-parameter>
         </parameters>
@@ -6325,7 +6328,7 @@ time.</doc>
       <source-position filename="libsoup/soup-version.h" line="14"/>
       <type name="gint" c:type="gint"/>
     </constant>
-    <constant name="MICRO_VERSION" value="1" c:type="SOUP_MICRO_VERSION">
+    <constant name="MICRO_VERSION" value="2" c:type="SOUP_MICRO_VERSION">
       <doc xml:space="preserve"
            filename="libsoup/soup-version.c"
            line="32">Like [func@get_micro_version], but from the headers used at
