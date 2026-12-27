@@ -9526,19 +9526,19 @@ will continue to wait for those futures to complete.</doc>
       <constructor name="new" c:identifier="dex_thread_pool_new" version="1.2">
         <doc xml:space="preserve"
              filename="src/dex-thread-pool.c"
-             line="436">Creates a fixed-size pool of reusable operating system threads.</doc>
+             line="448">Creates a fixed-size pool of reusable operating system threads.</doc>
         <source-position filename="src/dex-thread-pool.h" line="48"/>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-thread-pool.c"
-               line="442">a new `DexThreadPool`</doc>
+               line="454">a new `DexThreadPool`</doc>
           <type name="ThreadPool" c:type="DexThreadPool*"/>
         </return-value>
         <parameters>
           <parameter name="n_threads" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="438">the number of threads to create</doc>
+                 line="450">the number of threads to create</doc>
             <type name="guint" c:type="guint"/>
           </parameter>
         </parameters>
@@ -9546,7 +9546,7 @@ will continue to wait for those futures to complete.</doc>
       <method name="close" c:identifier="dex_thread_pool_close">
         <doc xml:space="preserve"
              filename="src/dex-thread-pool.c"
-             line="585">Begins shutting down the pool and prevents new submissions.
+             line="598">Begins shutting down the pool and prevents new submissions.
 
 %DEX_THREAD_POOL_SHUTDOWN_DRAIN runs all accepted callbacks.
 %DEX_THREAD_POOL_SHUTDOWN_CANCEL_QUEUED rejects callbacks still in the queue
@@ -9561,20 +9561,20 @@ future even after shutdown completes.</doc>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-thread-pool.c"
-               line="602">a future that resolves when shutdown completes</doc>
+               line="615">a future that resolves when shutdown completes</doc>
           <type name="Future" c:type="DexFuture*"/>
         </return-value>
         <parameters>
           <instance-parameter name="pool" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="587">a `DexThreadPool`</doc>
+                 line="600">a `DexThreadPool`</doc>
             <type name="ThreadPool" c:type="DexThreadPool*"/>
           </instance-parameter>
           <parameter name="mode" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="588">shutdown policy for queued work</doc>
+                 line="601">shutdown policy for queued work</doc>
             <type name="ThreadPoolShutdownMode"
                   c:type="DexThreadPoolShutdownMode"/>
           </parameter>
@@ -9585,19 +9585,19 @@ future even after shutdown completes.</doc>
               version="1.2">
         <doc xml:space="preserve"
              filename="src/dex-thread-pool.c"
-             line="491">Gets the fixed number of threads owned by the pool.</doc>
+             line="503">Gets the fixed number of threads owned by the pool.</doc>
         <source-position filename="src/dex-thread-pool.h" line="50"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="src/dex-thread-pool.c"
-               line="497">the number of threads in the pool</doc>
+               line="509">the number of threads in the pool</doc>
           <type name="guint" c:type="guint"/>
         </return-value>
         <parameters>
           <instance-parameter name="pool" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="493">a `DexThreadPool`</doc>
+                 line="505">a `DexThreadPool`</doc>
             <type name="ThreadPool" c:type="DexThreadPool*"/>
           </instance-parameter>
         </parameters>
@@ -9607,14 +9607,15 @@ future even after shutdown completes.</doc>
               version="1.2">
         <doc xml:space="preserve"
              filename="src/dex-thread-pool.c"
-             line="509">Queues blocking work to run on one of the pool's reusable threads.
+             line="521">Queues blocking work to run on one of the pool's reusable threads.
 
 The returned future adopts the value or error of the future returned by
 @thread_func. Returning %NULL resolves to %TRUE. The worker can run another
 job as soon as @thread_func returns, without waiting for its future.
 
-[method@Dex.TaskGroup.cancel] cancels jobs that have not started. Once a
-worker claims a job, it completes with the worker's value or error instead.
+[method@Dex.TaskGroup.cancel] and discarding the last dependent cancel jobs
+that have not started. Once a worker claims a job, it completes with the
+worker's value or error.
 
 Callback data remains alive until the returned result completes, even if the
 submission future is dropped or discarded. It is freed on the submitting
@@ -9628,14 +9629,14 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="src/dex-thread-pool.c"
-               line="535">a future that resolves when the work completes</doc>
+               line="548">a future that resolves when the work completes</doc>
           <type name="Future" c:type="DexFuture*"/>
         </return-value>
         <parameters>
           <instance-parameter name="pool" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="511">a `DexThreadPool`</doc>
+                 line="523">a `DexThreadPool`</doc>
             <type name="ThreadPool" c:type="DexThreadPool*"/>
           </instance-parameter>
           <parameter name="thread_name"
@@ -9644,7 +9645,7 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
                      allow-none="1">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="512">the name to use for debugging the returned future</doc>
+                 line="524">the name to use for debugging the returned future</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
           <parameter name="thread_func"
@@ -9654,7 +9655,7 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
                      destroy="3">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="513">the function to run on a pooled thread</doc>
+                 line="525">the function to run on a pooled thread</doc>
             <type name="ThreadFunc" c:type="DexThreadFunc"/>
           </parameter>
           <parameter name="user_data"
@@ -9663,7 +9664,7 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
                      allow-none="1">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="514">closure data for @thread_func</doc>
+                 line="526">closure data for @thread_func</doc>
             <type name="gpointer" c:type="gpointer"/>
           </parameter>
           <parameter name="user_data_destroy"
@@ -9671,7 +9672,7 @@ identify the work item. It does not rename the underlying OS worker thread.</doc
                      scope="async">
             <doc xml:space="preserve"
                  filename="src/dex-thread-pool.c"
-                 line="515">destroy notify for @user_data</doc>
+                 line="527">destroy notify for @user_data</doc>
             <type name="GLib.DestroyNotify" c:type="GDestroyNotify"/>
           </parameter>
         </parameters>
