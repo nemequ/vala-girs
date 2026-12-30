@@ -7938,8 +7938,61 @@ covered by the [signal@Gtk.Adjustment::value-changed] signal.</doc>
 The message is shown with the [method@Gtk.AlertDialog.choose]
 function.
 
+An example using [method@Gtk.AlertDialog.choose]:
+```c
+static void
+alert_cb (GObject *source_object,
+          GAsyncResult *res,
+          gpointer data)
+{
+  GtkAlertDialog *dialog = GTK_ALERT_DIALOG (source_object);
+  GError *error = NULL;
+  int button_index = gtk_alert_dialog_choose_finish (dialog, res, &amp;error);
+
+  if (button_index == -1)
+    {
+      g_printerr ("Error: %s\n", error-&gt;message);
+      g_error_free (error);
+      return;
+    }
+
+  if (button_index == 0)
+    {
+      g_print ("User clicked Cancel\n");
+    }
+  else if (button_index == 1)
+    {
+      g_print ("User clicked Delete\n");
+    }
+}
+
+...
+
+  const char *buttons[] = { "Cancel", "Delete", NULL };
+  GtkAlertDialog *dialog = gtk_alert_dialog_new ("Delete this file?");
+
+  gtk_alert_dialog_set_detail (dialog, "This action cannot be undone.");
+  gtk_alert_dialog_set_buttons (dialog, buttons);
+
+  gtk_alert_dialog_choose (dialog, GTK_WINDOW (main_window),
+                          NULL, alert_cb, NULL);
+
+  g_object_unref (dialog);
+```
+
 If you don't need to wait for a button to be clicked, you can use
-[method@Gtk.AlertDialog.show].</doc>
+[method@Gtk.AlertDialog.show].
+
+An example using [method@Gtk.AlertDialog.show]:
+```c
+GtkAlertDialog *alert_dialog = gtk_alert_dialog_new ("File \"%s\" saved", filename);
+
+gtk_alert_dialog_set_detail (alert_dialog,
+                             "Your changes were written to disk.");
+
+gtk_alert_dialog_show (alert_dialog, parent_window);
+g_object_unref (alert_dialog);
+```</doc>
       <source-position filename="gtk/gtkalertdialog.h" line="33"/>
       <constructor name="new"
                    c:identifier="gtk_alert_dialog_new"
@@ -7947,7 +8000,7 @@ If you don't need to wait for a button to be clicked, you can use
                    introspectable="0">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="286">Creates a new `GtkAlertDialog` object.
+             line="339">Creates a new `GtkAlertDialog` object.
 
 The message will be set to the formatted string
 resulting from the arguments.</doc>
@@ -7955,20 +8008,20 @@ resulting from the arguments.</doc>
         <return-value transfer-ownership="full">
           <doc xml:space="preserve"
                filename="gtk/gtkalertdialog.c"
-               line="296">the new `GtkAlertDialog`</doc>
+               line="349">the new `GtkAlertDialog`</doc>
           <type name="AlertDialog" c:type="GtkAlertDialog*"/>
         </return-value>
         <parameters>
           <parameter name="format" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="288">`printf()`-style format string</doc>
+                 line="341">`printf()`-style format string</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
           <parameter name="..." transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="289">arguments for @format</doc>
+                 line="342">arguments for @format</doc>
             <varargs/>
           </parameter>
         </parameters>
@@ -7979,7 +8032,7 @@ resulting from the arguments.</doc>
               glib:finish-func="choose_finish">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="678">Shows the alert to the user.
+             line="731">Shows the alert to the user.
 
 It is ok to pass `NULL` for the callback if the alert
 does not have more than one button. A simpler API for
@@ -7992,7 +8045,7 @@ this case is [method@Gtk.AlertDialog.show].</doc>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="680">an alert dialog</doc>
+                 line="733">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
           <parameter name="parent"
@@ -8001,7 +8054,7 @@ this case is [method@Gtk.AlertDialog.show].</doc>
                      allow-none="1">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="681">the parent window</doc>
+                 line="734">the parent window</doc>
             <type name="Window" c:type="GtkWindow*"/>
           </parameter>
           <parameter name="cancellable"
@@ -8010,7 +8063,7 @@ this case is [method@Gtk.AlertDialog.show].</doc>
                      allow-none="1">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="682">a cancellable to cancel the operation</doc>
+                 line="735">a cancellable to cancel the operation</doc>
             <type name="Gio.Cancellable" c:type="GCancellable*"/>
           </parameter>
           <parameter name="callback"
@@ -8021,7 +8074,7 @@ this case is [method@Gtk.AlertDialog.show].</doc>
                      closure="3">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="683">a callback to call
+                 line="736">a callback to call
   when the operation is complete</doc>
             <type name="Gio.AsyncReadyCallback" c:type="GAsyncReadyCallback"/>
           </parameter>
@@ -8031,7 +8084,7 @@ this case is [method@Gtk.AlertDialog.show].</doc>
                      allow-none="1">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="685">data to pass to @callback</doc>
+                 line="738">data to pass to @callback</doc>
             <type name="gpointer" c:type="gpointer"/>
           </parameter>
         </parameters>
@@ -8042,12 +8095,12 @@ this case is [method@Gtk.AlertDialog.show].</doc>
               throws="1">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="721">Finishes the [method@Gtk.AlertDialog.choose] call.</doc>
+             line="774">Finishes the [method@Gtk.AlertDialog.choose] call.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="89"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="gtk/gtkalertdialog.c"
-               line="729">the index of the button that was clicked, or -1 if
+               line="782">the index of the button that was clicked, or -1 if
   the dialog was cancelled and [property@Gtk.AlertDialog:cancel-button]
   is not set</doc>
           <type name="gint" c:type="int"/>
@@ -8056,13 +8109,13 @@ this case is [method@Gtk.AlertDialog.show].</doc>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="723">an alert dialog</doc>
+                 line="776">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
           <parameter name="result" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="724">the result</doc>
+                 line="777">the result</doc>
             <type name="Gio.AsyncResult" c:type="GAsyncResult*"/>
           </parameter>
         </parameters>
@@ -8073,12 +8126,12 @@ this case is [method@Gtk.AlertDialog.show].</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="458">Returns the button labels for the alert.</doc>
+             line="511">Returns the button labels for the alert.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="62"/>
         <return-value transfer-ownership="none" nullable="1">
           <doc xml:space="preserve"
                filename="gtk/gtkalertdialog.c"
-               line="464">the button labels</doc>
+               line="517">the button labels</doc>
           <array c:type="const char* const*">
             <type name="utf8"/>
           </array>
@@ -8087,7 +8140,7 @@ this case is [method@Gtk.AlertDialog.show].</doc>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="460">an alert dialog</doc>
+                 line="513">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
         </parameters>
@@ -8098,19 +8151,19 @@ this case is [method@Gtk.AlertDialog.show].</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="498">Returns the index of the cancel button.</doc>
+             line="551">Returns the index of the cancel button.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="69"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="gtk/gtkalertdialog.c"
-               line="504">the index of the cancel button, or -1</doc>
+               line="557">the index of the cancel button, or -1</doc>
           <type name="gint" c:type="int"/>
         </return-value>
         <parameters>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="500">an alert dialog</doc>
+                 line="553">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
         </parameters>
@@ -8121,19 +8174,19 @@ this case is [method@Gtk.AlertDialog.show].</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="541">Returns the index of the default button.</doc>
+             line="594">Returns the index of the default button.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="75"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="gtk/gtkalertdialog.c"
-               line="547">the index of the default button, or -1</doc>
+               line="600">the index of the default button, or -1</doc>
           <type name="gint" c:type="int"/>
         </return-value>
         <parameters>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="543">an alert dialog</doc>
+                 line="596">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
         </parameters>
@@ -8144,19 +8197,19 @@ this case is [method@Gtk.AlertDialog.show].</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="412">Returns the detail text that will be shown in the alert.</doc>
+             line="465">Returns the detail text that will be shown in the alert.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="54"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="gtk/gtkalertdialog.c"
-               line="418">the detail text</doc>
+               line="471">the detail text</doc>
           <type name="utf8" c:type="const char*"/>
         </return-value>
         <parameters>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="414">an alert dialog</doc>
+                 line="467">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
         </parameters>
@@ -8167,19 +8220,19 @@ this case is [method@Gtk.AlertDialog.show].</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="366">Returns the message that will be shown in the alert.</doc>
+             line="419">Returns the message that will be shown in the alert.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="47"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="gtk/gtkalertdialog.c"
-               line="372">the message</doc>
+               line="425">the message</doc>
           <type name="utf8" c:type="const char*"/>
         </return-value>
         <parameters>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="368">an alert dialog</doc>
+                 line="421">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
         </parameters>
@@ -8190,20 +8243,20 @@ this case is [method@Gtk.AlertDialog.show].</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="323">Returns whether the alert blocks interaction
+             line="376">Returns whether the alert blocks interaction
 with the parent window while it is presented.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="40"/>
         <return-value transfer-ownership="none">
           <doc xml:space="preserve"
                filename="gtk/gtkalertdialog.c"
-               line="330">true if the alert is modal</doc>
+               line="383">true if the alert is modal</doc>
           <type name="gboolean" c:type="gboolean"/>
         </return-value>
         <parameters>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="325">an alert dialog</doc>
+                 line="378">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
         </parameters>
@@ -8214,7 +8267,7 @@ with the parent window while it is presented.</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="476">Sets the button labels for the alert.</doc>
+             line="529">Sets the button labels for the alert.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="65"/>
         <return-value transfer-ownership="none">
           <type name="none" c:type="void"/>
@@ -8223,13 +8276,13 @@ with the parent window while it is presented.</doc>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="478">an alert dialog</doc>
+                 line="531">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
           <parameter name="labels" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="479">the new button labels</doc>
+                 line="532">the new button labels</doc>
             <array c:type="const char* const*">
               <type name="utf8" c:type="char*"/>
             </array>
@@ -8242,7 +8295,7 @@ with the parent window while it is presented.</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="516">Sets the index of the cancel button.
+             line="569">Sets the index of the cancel button.
 
 See [property@Gtk.AlertDialog:cancel-button] for
 details of how this value is used.</doc>
@@ -8254,13 +8307,13 @@ details of how this value is used.</doc>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="518">an alert dialog</doc>
+                 line="571">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
           <parameter name="button" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="519">the new cancel button</doc>
+                 line="572">the new cancel button</doc>
             <type name="gint" c:type="int"/>
           </parameter>
         </parameters>
@@ -8271,7 +8324,7 @@ details of how this value is used.</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="559">Sets the index of the default button.
+             line="612">Sets the index of the default button.
 
 See [property@Gtk.AlertDialog:default-button] for
 details of how this value is used.</doc>
@@ -8283,13 +8336,13 @@ details of how this value is used.</doc>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="561">an alert dialog</doc>
+                 line="614">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
           <parameter name="button" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="562">the new default button</doc>
+                 line="615">the new default button</doc>
             <type name="gint" c:type="int"/>
           </parameter>
         </parameters>
@@ -8300,7 +8353,7 @@ details of how this value is used.</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="430">Sets the detail text that will be shown in the alert.</doc>
+             line="483">Sets the detail text that will be shown in the alert.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="57"/>
         <return-value transfer-ownership="none">
           <type name="none" c:type="void"/>
@@ -8309,13 +8362,13 @@ details of how this value is used.</doc>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="432">an alert dialog</doc>
+                 line="485">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
           <parameter name="detail" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="433">the new detail text</doc>
+                 line="486">the new detail text</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
         </parameters>
@@ -8326,7 +8379,7 @@ details of how this value is used.</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="384">Sets the message that will be shown in the alert.</doc>
+             line="437">Sets the message that will be shown in the alert.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="50"/>
         <return-value transfer-ownership="none">
           <type name="none" c:type="void"/>
@@ -8335,13 +8388,13 @@ details of how this value is used.</doc>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="386">an alert dialog</doc>
+                 line="439">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
           <parameter name="message" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="387">the new message</doc>
+                 line="440">the new message</doc>
             <type name="utf8" c:type="const char*"/>
           </parameter>
         </parameters>
@@ -8352,7 +8405,7 @@ details of how this value is used.</doc>
               version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="342">Sets whether the alert blocks interaction
+             line="395">Sets whether the alert blocks interaction
 with the parent window while it is presented.</doc>
         <source-position filename="gtk/gtkalertdialog.h" line="43"/>
         <return-value transfer-ownership="none">
@@ -8362,13 +8415,13 @@ with the parent window while it is presented.</doc>
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="344">an alert dialog</doc>
+                 line="397">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
           <parameter name="modal" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="345">the new value</doc>
+                 line="398">the new value</doc>
             <type name="gboolean" c:type="gboolean"/>
           </parameter>
         </parameters>
@@ -8376,7 +8429,7 @@ with the parent window while it is presented.</doc>
       <method name="show" c:identifier="gtk_alert_dialog_show" version="4.10">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="750">Shows the alert to the user.
+             line="803">Shows the alert to the user.
 
 This function is a simpler version of [method@Gtk.AlertDialog.choose]
 intended for dialogs with a single button.
@@ -8392,7 +8445,7 @@ button, you should use that function instead and provide it with a
           <instance-parameter name="self" transfer-ownership="none">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="752">an alert dialog</doc>
+                 line="805">an alert dialog</doc>
             <type name="AlertDialog" c:type="GtkAlertDialog*"/>
           </instance-parameter>
           <parameter name="parent"
@@ -8401,7 +8454,7 @@ button, you should use that function instead and provide it with a
                      allow-none="1">
             <doc xml:space="preserve"
                  filename="gtk/gtkalertdialog.c"
-                 line="753">the parent window</doc>
+                 line="806">the parent window</doc>
             <type name="Window" c:type="GtkWindow*"/>
           </parameter>
         </parameters>
@@ -8414,7 +8467,7 @@ button, you should use that function instead and provide it with a
                 getter="get_buttons">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="222">Labels for buttons to show in the alert.
+             line="275">Labels for buttons to show in the alert.
 
 The labels should be translated and may contain
 a `_` character to indicate the mnemonic character.
@@ -8434,7 +8487,7 @@ automatically created.</doc>
                 default-value="-1">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="240">Determines what happens when the &lt;kbd&gt;Escape&lt;/kbd&gt; key is pressed
+             line="293">Determines what happens when the &lt;kbd&gt;Escape&lt;/kbd&gt; key is pressed
 while the alert is shown.
 
 If this property holds the index of a button in [property@Gtk.AlertDialog:buttons],
@@ -8454,7 +8507,7 @@ is treated as both cancel and default button, so 0 is returned.</doc>
                 default-value="-1">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="260">Determines what happens when the &lt;kbd&gt;Return&lt;/kbd&gt; key is pressed
+             line="313">Determines what happens when the &lt;kbd&gt;Return&lt;/kbd&gt; key is pressed
 while the alert is shown.
 
 If this property holds the index of a button in [property@Gtk.AlertDialog:buttons],
@@ -8474,7 +8527,7 @@ is treated as both cancel and default button, so 0 is returned.</doc>
                 default-value="NULL">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="210">The detail text for the alert.</doc>
+             line="263">The detail text for the alert.</doc>
         <type name="utf8" c:type="gchar*"/>
       </property>
       <property name="message"
@@ -8486,7 +8539,7 @@ is treated as both cancel and default button, so 0 is returned.</doc>
                 default-value="NULL">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="198">The message for the alert.</doc>
+             line="251">The message for the alert.</doc>
         <type name="utf8" c:type="gchar*"/>
       </property>
       <property name="modal"
@@ -8498,7 +8551,7 @@ is treated as both cancel and default button, so 0 is returned.</doc>
                 default-value="TRUE">
         <doc xml:space="preserve"
              filename="gtk/gtkalertdialog.c"
-             line="186">Whether the alert is modal.</doc>
+             line="239">Whether the alert is modal.</doc>
         <type name="gboolean" c:type="gboolean"/>
       </property>
     </class>
